@@ -37,6 +37,16 @@ Contém os fundamentos visuais do StreamTube — tokens (cores, tipografia, espa
 - Node.js v25+ (para rodar os testes E2E do Playwright no host)
 - npm
 
+## Ferramenta de IA
+
+Para usar o workflow no OpenAI Codex, abra `codex` na raiz deste repositório, confirme a confiança no projeto e inicie uma nova sessão após mudanças na configuração. As instruções estão em [AGENTS.md](./AGENTS.md). Use `/skills` para localizar as skills do projeto e `/mcp` para conferir os servidores.
+
+No prompt, `$plan-pipeline` explica o fluxo. Para um escopo escolhido, a sequência é `$plan-context`, `$plan-validate`, `$plan-resolve` se houver pendências, nova validação e `$plan-build`. Use `$plan-test-specs` quando houver placeholders e `$implement` quando quiser executar o plano. As etapas aceitam o número da fase ou o slug conforme a skill.
+
+A [configuração MCP](./.codex/config.toml) conecta o Postgres pelo Node.js/npx no host, usando a porta publicada pelo backend. Para outro banco, exporte `STREAMTUBE_DATABASE_URL` antes de abrir o Codex. O Context7 usa HTTPS e aceita uma chave opcional em `CONTEXT7_API_KEY`. Para etapas com Figma, conecte um MCP Figma compatível com as operações da skill. O exemplo local `figma_desktop` pode ser habilitado quando o servidor do aplicativo estiver ativo.
+
+Com Python 3.11+ e o Codex CLI autenticado, rode `python3 scripts/test-codex-workflow.py` para conferir os vínculos da fundação, o registro dos MCPs e a resposta de `$plan-validate` a um contexto parcial em um repositório temporário.
+
 ## 🏗️ Arquitetura
 
 O projeto é um monorepo baseado em containers Docker. Cada subprojeto sobe sua própria stack via `docker compose`.

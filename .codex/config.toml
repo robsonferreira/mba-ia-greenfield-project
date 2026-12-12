@@ -1,0 +1,15 @@
+# O cliente MCP roda no host e usa a porta publicada pelo Compose.
+[mcp_servers.postgres]
+command = "sh"
+args = ["-c", 'exec npx -y @modelcontextprotocol/server-postgres@0.6.2 "${STREAMTUBE_DATABASE_URL:-postgresql://streamtube:streamtube@localhost:5432/streamtube}"']
+env_vars = ["STREAMTUBE_DATABASE_URL"]
+startup_timeout_sec = 60
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+env_http_headers = { CONTEXT7_API_KEY = "CONTEXT7_API_KEY" }
+
+# Opcional para quem usa o servidor MCP do Figma Desktop.
+[mcp_servers.figma_desktop]
+url = "http://127.0.0.1:3845/mcp"
+enabled = false
