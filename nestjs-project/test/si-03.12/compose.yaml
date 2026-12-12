@@ -1,0 +1,50 @@
+x-test-environment: &test-environment
+  TEST_DB_NAME: streamtube_setup_test
+  DB_NAME: streamtube_setup_test
+  DB_DATABASE: streamtube_setup_test
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_USERNAME: streamtube
+  DB_PASSWORD: streamtube
+  VIDEO_S3_BUCKET: ${SI312_RUN:?defina SI312_RUN}
+  VIDEO_QUEUE_NAME: ${SI312_RUN:?defina SI312_RUN}
+  VIDEO_LINK_SECONDS: ${SI312_LINK_SECONDS:-900}
+
+services:
+  db:
+    ports: !reset []
+    environment:
+      POSTGRES_DB: streamtube_setup_test
+    volumes: !override
+      - postgres-test:/var/lib/postgresql/data
+  mailpit:
+    ports: !reset []
+  nestjs-api:
+    ports: !override
+      - 127.0.0.1:${SI312_API_PORT:-13000}:3000
+    environment:
+      <<: *test-environment
+      PORT: 3000
+      MAIL_HOST: mailpit
+    command: [node, -r, dotenv/config, -r, ts-node/register/transpile-only, test/si-03.12/process.cjs, api]
+  minio:
+    ports: !override
+      - 127.0.0.1:${MINIO_HOST_PORT:-19000}:9000
+  video-worker:
+    environment:
+      <<: *test-environment
+      SI312_WORKER_MODE: ${SI312_WORKER_MODE:-normal}
+    volumes: !override
+      - .:/home/node/app:ro
+      - ${SI312_SCRATCH:?defina SI312_SCRATCH}/work:/var/lib/streamtube/video-work
+    command: [node, -r, ts-node/register/transpile-only, test/si-03.12/process.cjs, worker]
+    restart: 'no'
+    healthcheck: !reset null
+  redis-completion-test:
+    image: redis:7-alpine@sha256:ee64a64eaab618d88051c3ade8f6352d11531fcf79d9a4818b9b183d8c1d18ba
+    command: [sh, -c, 'while true; do redis-server --appendonly no; sleep 4; done']
+    networks:
+      default:
+        aliases: [streamtube-si035-redis]
+volumes:
+  postgres-test:

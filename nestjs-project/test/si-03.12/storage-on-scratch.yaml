@@ -1,0 +1,4 @@
+services:
+  minio:
+    volumes: !override
+      - ${SI312_SCRATCH:?defina SI312_SCRATCH}/minio:/data

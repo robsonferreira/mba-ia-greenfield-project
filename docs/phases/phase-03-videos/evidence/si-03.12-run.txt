@@ -1,0 +1,300 @@
+[topology]
+{"key":"channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/0e663520-b868-48d8-9c7f-e7aef7a4f1bb/1/attempts/2d061abe-a74d-40b5-9ff2-abbd23e3ebaf/710bd1e9-e91a-45fb-955f-04280476c880/playback.mp4","size":6179141,"sha256":"fcc3f0f5b79c93e1fd07d590faf1abc9db6a7e89c081596bf2d07ee308b3fc62"}
+video-worker-1  | {"service":"worker","database":"streamtube_setup_test","fault":"normal"}
+nestjs-api-1    | {"service":"api","database":"streamtube_setup_test"}
+db
+mailpit
+minio
+nestjs-api
+redis
+redis-completion-test
+video-worker
+
+[large]
+si312-verified-nestjs-api-1 Copying si312-verified-nestjs-api-1:/tmp/si312-source.mp4 to /tmp/streamtube-si312-verified/limit.mp4
+ si312-verified-nestjs-api-1 Copied si312-verified-nestjs-api-1:/tmp/si312-source.mp4 to /tmp/streamtube-si312-verified/limit.mp4
+{"bytes": 10000000000, "sample": "MP4 faststart with 64-bit free box", "sha256": "99dfb54d8b955ea30dc77b19aa140a99502af9cda6f1ddc048b8087550503448"}
+{"declaredBytes": 10000000001, "error": "VIDEO_TOO_LARGE", "status": 413}
+{"draft": {"bytes": 10000000000, "channel": "4f4cb7e3-94ea-4905-b238-9c757dabc15c", "code": "UHdgBTQWeiHW", "partSizeBytes": 16777216, "sessionExpiresAt": "2026-12-13T13:36:37.024Z", "state": "draft", "uploadId": "cd0b6ee3-ab68-4a10-8b06-49c5ad9ddf34", "videoUrl": "/videos/UHdgBTQWeiHW"}}
+   current_database    |                  id                  |     code     |              channel_id              | state |              upload_id
+-----------------------+--------------------------------------+--------------+--------------------------------------+-------+--------------------------------------
+ streamtube_setup_test | d465e58d-6e0d-480b-b299-6dd05ac068fa | UHdgBTQWeiHW | 4f4cb7e3-94ea-4905-b238-9c757dabc15c | draft | cd0b6ee3-ab68-4a10-8b06-49c5ad9ddf34
+(1 row)
+
+    PID COMMAND           RSS
+      1 node-MainThread 192116
+{"otherRequestEnded": 1797082597.363238, "otherRequestStarted": 1797082597.3587613, "putStarted": 1797082597.3162596, "state": "draft"}
+{"firstPutEnded": 1797082597.3981898}
+{"bytesSent": 1677721600, "throughPart": 100}
+{"bytesSent": 3355443200, "throughPart": 200}
+{"bytesSent": 5033164800, "throughPart": 300}
+{"bytesSent": 6710886400, "throughPart": 400}
+{"bytesSent": 6996099072, "throughPart": 417}
+{"confirmedBytes": 6996099072, "interrupted": true, "peakClientRssKiB": 68736, "remainingBytes": 3003900928}
+{"resume_parts": 417, "retainedBytes": 6996099072}
+{"bytesSent": 1677721600, "throughPart": 517}
+{"bytesSent": 3003900928, "throughPart": 597}
+{"mode": "resume", "peakClientRssKiB": 69188, "sentBytes": 3003900928, "totalBytes": 10000000000}
+    PID COMMAND           RSS
+      1 node-MainThread 202236
+
+[recovery]
+Container si312-verified-redis-1 Stopping
+ Container si312-verified-redis-1 Stopped
+{"bytes": 10000000000, "response": {"code": "UHdgBTQWeiHW", "state": "processing", "videoUrl": "/videos/UHdgBTQWeiHW"}, "status": 202}
+                  id                  |              channel_id              |     code     | version |   state    | original_bytes |                                             original_key                                             |              upload_id               |  phase   |               event_id               | sent_at
+--------------------------------------+--------------------------------------+--------------+---------+------------+----------------+------------------------------------------------------------------------------------------------------+--------------------------------------+----------+--------------------------------------+---------
+ d465e58d-6e0d-480b-b299-6dd05ac068fa | 4f4cb7e3-94ea-4905-b238-9c757dabc15c | UHdgBTQWeiHW |       1 | processing |    10000000000 | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/original | cd0b6ee3-ab68-4a10-8b06-49c5ad9ddf34 | accepted | 94566f74-28ee-4222-bc98-3a93e90b2dd0 |
+(1 row)
+
+ Container si312-verified-redis-1 Starting
+ Container si312-verified-redis-1 Started
+ Container si312-verified-video-worker-1 Creating
+ Container si312-verified-video-worker-1 Created
+ Container si312-verified-video-worker-1 Starting
+ Container si312-verified-video-worker-1 Started
+{"key":"channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/attempts/c19c78b2-c4af-43f5-aa25-c08905d2cb05/a2740816-0b1d-4536-8a66-faf5000f0212/cover.jpg","sha256":"7cf47dea0908740b8730679fc2565b30f83c7c6bdc07cafcbe7444d3171dd8ac"}     code     |   state    | cover_key |               attempt                | status |           sent_at
+--------------+------------+-----------+--------------------------------------+--------+------------------------------
+ UHdgBTQWeiHW | processing |           | c19c78b2-c4af-43f5-aa25-c08905d2cb05 | active | 2026-12-12 13:38:40.49615+00
+(1 row)
+
+ Container si312-verified-video-worker-1 Killing
+ Container si312-verified-video-worker-1 Killed
+ Container si312-verified-video-worker-1 Recreate
+ Container si312-verified-video-worker-1 Recreated
+ Container si312-verified-video-worker-1 Starting
+ Container si312-verified-video-worker-1 Started
+{"id":"94566f74-28ee-4222-bc98-3a93e90b2dd0","state":"completed","attemptsStarted":4}
+{"id":"94566f74-28ee-4222-bc98-3a93e90b2dd0","state":"waiting","attemptsStarted":4}
+{"id":"94566f74-28ee-4222-bc98-3a93e90b2dd0","state":"completed","attemptsStarted":5}
+{"id":"d465e58d-6e0d-480b-b299-6dd05ac068fa","channel_id":"4f4cb7e3-94ea-4905-b238-9c757dabc15c","code":"UHdgBTQWeiHW","version":1,"state":"ready","cover_key":"channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/attempts/3376459d-e143-4614-b623-4b232cc7486c/e5a1a264-1c88-4e18-8cb6-8c58dea16cd0/cover.jpg","playback_key":"channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/original","duration_ms":16000,"metadata":{"width": 640, "format": "mp4", "height": 360, "audioCodec": null, "durationMs": 16000, "videoCodec": "h264"},"current_attempt_id":"3376459d-e143-4614-b623-4b232cc7486c"}
+{"key":"channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/attempts/3376459d-e143-4614-b623-4b232cc7486c/e5a1a264-1c88-4e18-8cb6-8c58dea16cd0/cover.jpg","size":19029,"sha256":"7cf47dea0908740b8730679fc2565b30f83c7c6bdc07cafcbe7444d3171dd8ac"}
+                  id                  | attempt_number |  status   |                                                                                        cover_key
+--------------------------------------+----------------+-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ c19c78b2-c4af-43f5-aa25-c08905d2cb05 |              1 | abandoned |
+ 6ef8e892-7aef-42c5-bee3-0581b818f39c |              2 | retry     |
+ 3376459d-e143-4614-b623-4b232cc7486c |              3 | ready     | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/attempts/3376459d-e143-4614-b623-4b232cc7486c/e5a1a264-1c88-4e18-8cb6-8c58dea16cd0/cover.jpg
+(3 rows)
+
+{"attachment": "attachment; filename=\"video-UHdgBTQWeiHW.mp4\"", "bytes": 10000000000, "code": "UHdgBTQWeiHW", "sha256": "99dfb54d8b955ea30dc77b19aa140a99502af9cda6f1ddc048b8087550503448"}
+
+[small]
+si312-verified-nestjs-api-1 Copying si312-verified-nestjs-api-1:/tmp/si312-late.mp4 to /tmp/streamtube-si312-verified/late.mp4
+ si312-verified-nestjs-api-1 Copied si312-verified-nestjs-api-1:/tmp/si312-late.mp4 to /tmp/streamtube-si312-verified/late.mp4
+ si312-verified-nestjs-api-1 Copying si312-verified-nestjs-api-1:/tmp/si312-unsupported.mp4 to /tmp/streamtube-si312-verified/unsupported.mp4
+ si312-verified-nestjs-api-1 Copied si312-verified-nestjs-api-1:/tmp/si312-unsupported.mp4 to /tmp/streamtube-si312-verified/unsupported.mp4
+ Container si312-verified-video-worker-1 Recreate
+ Container si312-verified-video-worker-1 Recreated
+ Container si312-verified-video-worker-1 Starting
+ Container si312-verified-video-worker-1 Started
+{"declaredBytes": 10000000001, "error": "VIDEO_TOO_LARGE", "status": 413}
+{"draft": {"bytes": 18762053, "channel": "4f4cb7e3-94ea-4905-b238-9c757dabc15c", "code": "MLMsllvCR6Vt", "partSizeBytes": 16777216, "sessionExpiresAt": "2026-12-13T13:41:08.102Z", "state": "draft", "uploadId": "ac0783f5-b105-4d67-bd10-5f90bd28ca07", "videoUrl": "/videos/MLMsllvCR6Vt"}}
+{"bytesSent": 18762053, "throughPart": 2}
+{"mode": "small", "peakClientRssKiB": 38636, "sentBytes": 18762053, "totalBytes": 18762053}
+{"bytes": 18762053, "response": {"code": "MLMsllvCR6Vt", "state": "processing", "videoUrl": "/videos/MLMsllvCR6Vt"}, "status": 202}
+     code     | state |                                             original_key                                             |                                             playback_key                                             |                                                                                                                                                              metadata
+--------------+-------+------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ MLMsllvCR6Vt | ready | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/99f3960e-8584-43ba-85a4-ee705dadb86f/1/original | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/99f3960e-8584-43ba-85a4-ee705dadb86f/1/original | {"width": 640, "format": "mp4", "height": 360, "audioCodec": null, "durationMs": 16000, "videoCodec": "h264", "partialPlayback": {"outcome": "frame_decoded", "objectKey": "channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/99f3960e-8584-43ba-85a4-ee705dadb86f/1/original", "totalBytes": 18762053, "prefixBytes": 8388608}}
+(1 row)
+
+{"declaredBytes": 10000000001, "error": "VIDEO_TOO_LARGE", "status": 413}
+{"draft": {"bytes": 18762053, "channel": "4f4cb7e3-94ea-4905-b238-9c757dabc15c", "code": "KzN4269SnYO5", "partSizeBytes": 16777216, "sessionExpiresAt": "2026-12-13T13:41:09.799Z", "state": "draft", "uploadId": "75cc03fb-4c2a-4c54-a2bd-e9726501d556", "videoUrl": "/videos/KzN4269SnYO5"}}
+{"bytesSent": 18762053, "throughPart": 2}
+{"mode": "small", "peakClientRssKiB": 38580, "sentBytes": 18762053, "totalBytes": 18762053}
+{"bytes": 18762053, "response": {"code": "KzN4269SnYO5", "state": "processing", "videoUrl": "/videos/KzN4269SnYO5"}, "status": 202}
+     code     | state |    error_code     |                            error_message                             | attempt_number | status
+--------------+-------+-------------------+----------------------------------------------------------------------+----------------+--------
+ KzN4269SnYO5 | error | PROCESSING_FAILED | Não foi possível preparar a cópia necessária para assistir ao vídeo. |              1 | retry
+ KzN4269SnYO5 | error | PROCESSING_FAILED | Não foi possível preparar a cópia necessária para assistir ao vídeo. |              2 | retry
+ KzN4269SnYO5 | error | PROCESSING_FAILED | Não foi possível preparar a cópia necessária para assistir ao vídeo. |              3 | failed
+(3 rows)
+
+{"video": {"code": "KzN4269SnYO5", "error": {"code": "PROCESSING_FAILED", "message": "N\u00e3o foi poss\u00edvel preparar a c\u00f3pia necess\u00e1ria para assistir ao v\u00eddeo."}, "state": "error", "title": "SI312 setup"}}
+ Container si312-verified-video-worker-1 Recreate
+ Container si312-verified-video-worker-1 Recreated
+ Container si312-verified-video-worker-1 Starting
+ Container si312-verified-video-worker-1 Started
+{"declaredBytes": 10000000001, "error": "VIDEO_TOO_LARGE", "status": 413}
+{"draft": {"bytes": 6179141, "channel": "4f4cb7e3-94ea-4905-b238-9c757dabc15c", "code": "3oRMN7HNq2ZZ", "partSizeBytes": 16777216, "sessionExpiresAt": "2026-12-13T13:41:27.656Z", "state": "draft", "uploadId": "a8df7199-70c9-4317-92c7-ac2bb6bcd581", "videoUrl": "/videos/3oRMN7HNq2ZZ"}}
+{"bytesSent": 6179141, "throughPart": 1}
+{"mode": "small", "peakClientRssKiB": 26576, "sentBytes": 6179141, "totalBytes": 6179141}
+{"bytes": 6179141, "response": {"code": "3oRMN7HNq2ZZ", "state": "processing", "videoUrl": "/videos/3oRMN7HNq2ZZ"}, "status": 202}
+     code     | state |                                             original_key                                             |                                                                                        playback_key                                                                                         | duration_ms
+--------------+-------+------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------
+ 3oRMN7HNq2ZZ | ready | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/0e663520-b868-48d8-9c7f-e7aef7a4f1bb/1/original | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/0e663520-b868-48d8-9c7f-e7aef7a4f1bb/1/attempts/2d061abe-a74d-40b5-9ff2-abbd23e3ebaf/710bd1e9-e91a-45fb-955f-04280476c880/playback.mp4 |       16000
+(1 row)
+
+{"attachment": "attachment; filename=\"video-3oRMN7HNq2ZZ.mp4\"", "bytes": 6179141, "code": "3oRMN7HNq2ZZ", "sha256": "cb6549ddc6637c0b45e98dab9359d7da0c4baf7b5a2fcfab5bd0ed86685b085f"}
+{"declaredBytes": 10000000001, "error": "VIDEO_TOO_LARGE", "status": 413}
+{"draft": {"bytes": 82296, "channel": "4f4cb7e3-94ea-4905-b238-9c757dabc15c", "code": "37QTV8yANxeW", "partSizeBytes": 16777216, "sessionExpiresAt": "2026-12-13T13:41:29.394Z", "state": "draft", "uploadId": "af1595df-47af-4ee8-a064-f3d48ab979ff", "videoUrl": "/videos/37QTV8yANxeW"}}
+{"bytesSent": 82296, "throughPart": 1}
+{"mode": "small", "peakClientRssKiB": 20040, "sentBytes": 82296, "totalBytes": 82296}
+{"bytes": 82296, "response": {"code": "37QTV8yANxeW", "state": "processing", "videoUrl": "/videos/37QTV8yANxeW"}, "status": 202}
+{"video": {"code": "37QTV8yANxeW", "error": {"code": "UNSUPPORTED_FORMAT", "message": "Use v\u00eddeo H.264 com \u00e1udio AAC ou sem \u00e1udio."}, "state": "error", "title": "SI312 setup"}}
+
+[retry]
+Container si312-verified-video-worker-1 Recreate
+ Container si312-verified-video-worker-1 Recreated
+ Container si312-verified-video-worker-1 Starting
+ Container si312-verified-video-worker-1 Started
+{"declaredBytes": 10000000001, "error": "VIDEO_TOO_LARGE", "status": 413}
+{"draft": {"bytes": 18762053, "channel": "4f4cb7e3-94ea-4905-b238-9c757dabc15c", "code": "n63FAWp90ySa", "partSizeBytes": 16777216, "sessionExpiresAt": "2026-12-13T13:43:00.648Z", "state": "draft", "uploadId": "7caf1960-b425-4d1e-9c35-23b92c48f97b", "videoUrl": "/videos/n63FAWp90ySa"}}
+{"bytesSent": 18762053, "throughPart": 2}
+{"mode": "small", "peakClientRssKiB": 38440, "sentBytes": 18762053, "totalBytes": 18762053}
+{"bytes": 18762053, "response": {"code": "n63FAWp90ySa", "state": "processing", "videoUrl": "/videos/n63FAWp90ySa"}, "status": 202}
+n63FAWp90ySa|processing|1|retry
+ Container si312-verified-video-worker-1 Killing
+ Container si312-verified-video-worker-1 Killed
+ Container si312-verified-video-worker-1 Recreate
+ Container si312-verified-video-worker-1 Recreated
+ Container si312-verified-video-worker-1 Starting
+ Container si312-verified-video-worker-1 Started
+n63FAWp90ySa|ready|2|ready
+     code     | state |                                             original_key                                             |                                                                                        playback_key
+--------------+-------+------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ n63FAWp90ySa | ready | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/765e4878-7b62-41b6-addd-310651443ac8/1/original | channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/765e4878-7b62-41b6-addd-310651443ac8/1/attempts/629a77d4-e6f7-4536-a009-d93d59f5ffd8/ea033ba8-b736-4c30-9a72-d5b16918835b/playback.mp4
+(1 row)
+
+{"attachment": "attachment; filename=\"video-n63FAWp90ySa.mp4\"", "bytes": 18762053, "code": "n63FAWp90ySa", "sha256": "4fddc16450b8d81b2696981fbd908f2dcaaab577fa4114bc887acaf348dcdea5"}
+
+[overflow]
+Filesystem       1B-blocks        Used   Available Use% Mounted on
+/dev/nvme0n1p4 50073341952 32552894464 14943625216  69% /
+ Container si312-overflow-verified-redis-1 Running
+ Container si312-overflow-verified-db-1 Running
+ Container si312-overflow-verified-mailpit-1 Running
+ Container si312-overflow-verified-minio-1 Starting
+ Container si312-overflow-verified-minio-1 Started
+ Container si312-overflow-verified-minio-1 Waiting
+ Container si312-overflow-verified-redis-1 Waiting
+ Container si312-overflow-verified-db-1 Waiting
+ Container si312-overflow-verified-mailpit-1 Waiting
+ Container si312-overflow-verified-redis-1 Healthy
+ Container si312-overflow-verified-mailpit-1 Healthy
+ Container si312-overflow-verified-db-1 Healthy
+ Container si312-overflow-verified-minio-1 Healthy
+ Image si312-overflow-verified-nestjs-api Building
+ Image si312-overflow-verified-nestjs-api Built
+ Container si312-overflow-verified-nestjs-api-run-82d13f0f507c Creating
+ Container si312-overflow-verified-nestjs-api-run-82d13f0f507c Created
+ Container si312-overflow-verified-nestjs-api-1 Creating
+ Container si312-overflow-verified-nestjs-api-1 Created
+ Container si312-overflow-verified-nestjs-api-1 Starting
+ Container si312-overflow-verified-nestjs-api-1 Started
+{"declaredBytes": 10000000001, "error": "VIDEO_TOO_LARGE", "status": 413}
+{"draft": {"bytes": 10000000000, "channel": "e9287309-6e41-40d3-83a1-36966107ef53", "code": "tNIeUuiuAgzQ", "partSizeBytes": 16777216, "sessionExpiresAt": "2026-12-13T13:42:22.127Z", "state": "draft", "uploadId": "6cf95f7e-b682-4385-803a-f5c1f4421331", "videoUrl": "/videos/tNIeUuiuAgzQ"}}
+{"bytesSent": 1677721600, "throughPart": 100}
+{"bytesSent": 3355443200, "throughPart": 200}
+{"bytesSent": 5033164800, "throughPart": 300}
+{"bytesSent": 6710886400, "throughPart": 400}
+{"bytesSent": 8388608000, "throughPart": 500}
+{"bytesSent": 10000000001, "throughPart": 597}
+{"mode": "oversize", "peakClientRssKiB": 85756, "sentBytes": 10000000001, "totalBytes": 10000000001}
+{"bytes": 10000000001, "response": {"error": "VIDEO_TOO_LARGE", "message": "Uploaded bytes exceed the video upload limit", "statusCode": 413}, "status": 413}
+   current_database    |     code     | state | phase |                                             original_key                                             | events
+-----------------------+--------------+-------+-------+------------------------------------------------------------------------------------------------------+--------
+ streamtube_setup_test | tNIeUuiuAgzQ | draft | open  | channels/e9287309-6e41-40d3-83a1-36966107ef53/videos/4c61a33a-e1ae-47cb-8421-1ca18a5a54f5/1/original |      0
+(1 row)
+
+{"key":"channels/e9287309-6e41-40d3-83a1-36966107ef53/videos/4c61a33a-e1ae-47cb-8421-1ca18a5a54f5/1/original","bytes":null}
+
+[collision]
+{"firstCode":"0IhA9Gwyur53","draws":3,"drafts":[{"code":"0IhA9Gwyur53","channel":"4366bce2-4a4f-4c93-8fa5-57e5a4158575","video":"603941b6-3bc1-496d-8e3a-314ee6bae7c4","uploadId":"884bfa28-8a02-4375-a4e3-f3812e29ebd5","path":"/videos/0IhA9Gwyur53"},{"code":"iQpCODH89l57","channel":"58513c6e-f913-41d8-bc45-839568654c1e","video":"cffeb418-dd21-4311-bae5-7ae119074ad1","uploadId":"f0839b54-21e3-452f-948d-78a8f805b619","path":"/videos/iQpCODH89l57"}]}
+
+[browser]
+{"code":"UHdgBTQWeiHW","object":"/si312-verified/channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/original","totalBytes":10000000000,"firstFrameBytes":74351,"first":{"seconds":0,"displayTimeMs":408.4},"seek":{"seconds":8,"displayTimeMs":641.9},"seekRequest":"bytes=786432-","seekContentRange":"bytes 786432-9999999999/10000000000"}
+{"code":"3oRMN7HNq2ZZ","object":"/si312-verified/channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/0e663520-b868-48d8-9c7f-e7aef7a4f1bb/1/attempts/2d061abe-a74d-40b5-9ff2-abbd23e3ebaf/710bd1e9-e91a-45fb-955f-04280476c880/playback.mp4","totalBytes":6179141,"firstFrameBytes":72443,"first":{"seconds":0,"displayTimeMs":307.7},"seek":{"seconds":8,"displayTimeMs":549.8},"seekRequest":"bytes=3178496-","seekContentRange":"bytes 3178496-6179140/6179141"}
+
+[browser-fallback]
+{"code":"MLMsllvCR6Vt","object":"/si312-verified/channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/99f3960e-8584-43ba-85a4-ee705dadb86f/1/original","totalBytes":18762053,"firstFrameBytes":109304,"first":{"seconds":0,"displayTimeMs":558.9},"seek":{"seconds":8,"displayTimeMs":856.5},"seekRequest":"bytes=3145728-","seekContentRange":"bytes 3145728-18762052/18762053"}
+
+[permissions]
+{"key":"channels/4f4cb7e3-94ea-4905-b238-9c757dabc15c/videos/d465e58d-6e0d-480b-b299-6dd05ac068fa/1/original","bytes":10000000000}
+video-worker-1  | [Nest] 1  - 12/12/2026, 1:43:04 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+video-worker-1  | [Nest] 1  - 12/12/2026, 1:43:04 PM     LOG [InstanceLoader] VideoWorkerModule dependencies initialized +0ms
+video-worker-1  | {"service":"worker","database":"streamtube_setup_test","fault":"normal"}
+video-worker-1  | [Nest] 1  - 12/12/2026, 1:43:04 PM     LOG [VideoProcessor] Object(7) {
+video-worker-1  |   eventId: 'bb8243cb-c12b-4c22-8e13-bd77d30cefd7',
+video-worker-1  |   videoId: '765e4878-7b62-41b6-addd-310651443ac8',
+video-worker-1  |   version: 1,
+video-worker-1  |   type: 'video.process.v1',
+video-worker-1  |   attemptId: '629a77d4-e6f7-4536-a009-d93d59f5ffd8',
+video-worker-1  |   attempt: 2,
+video-worker-1  |   state: 'ready'
+video-worker-1  | }
+ Container si312-verified-nestjs-api-1 Recreate
+ Container si312-verified-nestjs-api-1 Recreated
+ Container si312-verified-nestjs-api-1 Starting
+ Container si312-verified-nestjs-api-1 Started
+{"code": "3oRMN7HNq2ZZ", "expired": 403, "otherFirst": 404, "otherRenewal": 404, "ownerRenewal": 200, "renewedGet": 206, "route": "playback-links"}
+{"code": "3oRMN7HNq2ZZ", "expired": 403, "otherFirst": 404, "otherRenewal": 404, "ownerRenewal": 200, "renewedGet": 206, "route": "download-links"}
+
+[cleanup]
+ Container si312-verified-nestjs-api-1 Stopping 
+ Container si312-verified-redis-completion-test-1 Stopping 
+ Container si312-verified-video-worker-1 Stopping 
+ Container si312-verified-redis-completion-test-1 Stopped 
+ Container si312-verified-redis-completion-test-1 Removing 
+ Container si312-verified-redis-completion-test-1 Removed 
+ Container si312-verified-nestjs-api-1 Stopped 
+ Container si312-verified-nestjs-api-1 Removing 
+ Container si312-verified-nestjs-api-1 Removed 
+ Container si312-verified-mailpit-1 Stopping 
+ Container si312-verified-video-worker-1 Stopped 
+ Container si312-verified-video-worker-1 Removing 
+ Container si312-verified-video-worker-1 Removed 
+ Container si312-verified-minio-1 Stopping 
+ Container si312-verified-db-1 Stopping 
+ Container si312-verified-redis-1 Stopping 
+ Container si312-verified-db-1 Stopped 
+ Container si312-verified-db-1 Removing 
+ Container si312-verified-db-1 Removed 
+ Container si312-verified-minio-1 Stopped 
+ Container si312-verified-minio-1 Removing 
+ Container si312-verified-minio-1 Removed 
+ Container si312-verified-redis-1 Stopped 
+ Container si312-verified-redis-1 Removing 
+ Container si312-verified-redis-1 Removed 
+ Container si312-verified-mailpit-1 Stopped 
+ Container si312-verified-mailpit-1 Removing 
+ Container si312-verified-mailpit-1 Removed 
+ Volume si312-verified_redis-data Removing 
+ Network si312-verified_default Removing 
+ Volume si312-verified_postgres-test Removing 
+ Volume si312-verified_minio-data Removing 
+ Volume si312-verified_redis-data Removed 
+ Volume si312-verified_minio-data Removed 
+ Volume si312-verified_postgres-test Removed 
+ Network si312-verified_default Removed 
+ Container si312-overflow-verified-nestjs-api-1 Stopping 
+ Container si312-overflow-verified-redis-1 Stopping 
+ Container si312-overflow-verified-minio-1 Stopping 
+ Container si312-overflow-verified-minio-1 Stopped 
+ Container si312-overflow-verified-minio-1 Removing 
+ Container si312-overflow-verified-minio-1 Removed 
+ Container si312-overflow-verified-redis-1 Stopped 
+ Container si312-overflow-verified-redis-1 Removing 
+ Container si312-overflow-verified-redis-1 Removed 
+ Container si312-overflow-verified-nestjs-api-1 Stopped 
+ Container si312-overflow-verified-nestjs-api-1 Removing 
+ Container si312-overflow-verified-nestjs-api-1 Removed 
+ Container si312-overflow-verified-mailpit-1 Stopping 
+ Container si312-overflow-verified-db-1 Stopping 
+ Container si312-overflow-verified-db-1 Stopped 
+ Container si312-overflow-verified-db-1 Removing 
+ Container si312-overflow-verified-db-1 Removed 
+ Container si312-overflow-verified-mailpit-1 Stopped 
+ Container si312-overflow-verified-mailpit-1 Removing 
+ Container si312-overflow-verified-mailpit-1 Removed 
+ Volume si312-overflow-verified_redis-data Removing 
+ Volume si312-overflow-verified_postgres-test Removing 
+ Network si312-overflow-verified_default Removing 
+ Volume si312-overflow-verified_redis-data Removed 
+ Volume si312-overflow-verified_postgres-test Removed 
+ Network si312-overflow-verified_default Removed 
+db
+mailpit
+minio
+nestjs-api
+redis
+video-worker
