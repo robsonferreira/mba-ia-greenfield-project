@@ -18,14 +18,14 @@ Este é um projeto greenfield desenvolvido para demonstrar como construir uma ap
 
 ## Quadro Branco
 
-- [Quadro Branco](./whiteboard.png)
+- [Quadro Branco](./whiteboard.svg)
 
 ---
 
 ## 🎨 Design System (Figma)
 
 - [FC Tube.fig](./FC%20Tube.fig) — arquivo-fonte do **design system** do projeto no Figma.
-- [FC Tube sem padrão.fig](./FC%20Tube%20sem%20padrao.fig) — arquivo-fonte puro, sem tokens, cores, tipografia e espaçamento.
+- [FC Tube sem padrão.fig](./FC%20Tube%20sem%20padr%C3%A3o.fig) — arquivo-fonte puro, sem tokens, cores, tipografia e espaçamento.
 
 Contém os fundamentos visuais do StreamTube — tokens (cores, tipografia, espaçamento, raios), componentes e as telas da plataforma. É a referência de design para a implementação do frontend: os componentes em `next-frontend/components/ui` (shadcn) e os tokens em `next-frontend/app/globals.css` derivam deste arquivo. Abra-o no Figma (`Arquivo → Importar`) para consultar especificações e estados visuais.
 
@@ -53,11 +53,11 @@ O projeto é um monorepo baseado em containers Docker. Cada subprojeto sobe sua 
 
 - **Frontend** (Next.js 16, App Router + React Server Components) — interface da plataforma. Segue o **modelo BFF**: o navegador nunca chama a API NestJS diretamente; todo tráfego passa por Route Handlers same-origin em `app/api/**`, que fazem proxy server-side para a API.
 - **API** (NestJS 11) — regras de negócio, autenticação (JWT + refresh token rotation), envio de e-mails e acesso ao banco.
-- **Database** (PostgreSQL 17) — usuários, canais e tokens de autenticação.
+- **Database** (PostgreSQL 17) — usuários, canais, tokens de autenticação e dados dos vídeos.
 - **Email Service** (Mailpit) — captura os e-mails transacionais (confirmação de conta e recuperação de senha) em uma UI local.
-- **Video Worker** (FFmpeg) — processamento de vídeos *(planejado — Fase 03)*.
-- **Object Storage** (S3/MinIO) — arquivos de vídeo e thumbnails *(planejado — Fase 03)*.
-- **Message Queue** — fila de processamento de vídeos *(planejado — Fase 03)*.
+- **Video Worker** (FFmpeg) — processamento de vídeos em segundo plano.
+- **Object Storage** (S3/MinIO) — originais, capas e cópias de reprodução em um bucket privado.
+- **Message Queue** (BullMQ/Redis) — recebe os pedidos de processamento registrados na outbox do PostgreSQL.
 
 O diagrama de arquitetura completo (C4) está em `docs/diagrams/software-arch.mermaid`.
 
@@ -65,32 +65,37 @@ O diagrama de arquitetura completo (C4) está em `docs/diagrams/software-arch.me
 
 Os dois subprojetos têm stacks Docker **separadas**. Suba primeiro o backend, rode as migrations e depois o frontend.
 
-### 1. Backend (NestJS + PostgreSQL + Mailpit)
+### 1. Backend
+
+A partir de um clone novo, use um projeto Docker Compose com banco vazio.
+Se já houver um banco de desenvolvimento com tabelas e histórico de migrations
+vazio, preserve-o e use outro projeto Compose com portas livres.
 
 ```bash
 cd nestjs-project
-
-# Sobe API, banco e Mailpit
+cp .env.example .env
 docker compose up -d
-
-# Instala dependências (apenas na primeira vez)
-docker compose exec nestjs-api npm install
-
-# Cria o schema do banco (obrigatório — synchronize está desabilitado)
+docker compose ps
+docker compose exec db pg_isready -U streamtube
+docker compose exec nestjs-api npm ci
 docker compose exec nestjs-api npm run migration:run
-
-# Sobe o servidor de desenvolvimento em watch mode
 docker compose exec -d nestjs-api npm run start:dev
 ```
 
-Serviços disponíveis:
+Depois que o NestJS iniciar, `curl -fsS http://localhost:3000/` deve retornar
+`Hello World!`. As conexões entre contêineres usam os nomes dos serviços.
+Para o navegador, os links de vídeo usam o endereço publicado do MinIO.
 
-| Serviço | URL / Porta |
-|---------|-------------|
+| Serviço | URL ou porta padrão |
+|---------|--------------------|
 | API NestJS | http://localhost:3000 |
-| PostgreSQL | `localhost:5432` (db/user/senha: `streamtube`) |
-| Mailpit (UI de e-mails) | http://localhost:8025 |
-| Swagger (opcional) | http://localhost:3000/api/docs — habilite com `SWAGGER_ENABLED=true` |
+| PostgreSQL | `localhost:5432`, banco `streamtube` |
+| Mailpit | http://localhost:8025 |
+| MinIO | http://localhost:9000 |
+| Redis e worker | Rede interna do Compose |
+| Swagger | http://localhost:3000/api/docs com `SWAGGER_ENABLED=true` |
+
+Veja os detalhes de configuração e teste no [guia do backend](nestjs-project/CLAUDE.md).
 
 ### 2. Frontend (Next.js)
 
@@ -113,11 +118,14 @@ A aplicação ficará disponível em **http://localhost:3001**.
 
 ### Backend (Jest)
 
+Prepare o banco descartável e as instâncias Redis de teste seguindo o
+[guia do backend](nestjs-project/CLAUDE.md#test-execution). Rode os dois comandos
+em sequência.
+
 ```bash
 cd nestjs-project
-docker compose exec nestjs-api npm test               # unitários + integração
-docker compose exec nestjs-api npm run test:e2e       # end-to-end (HTTP via supertest)
-docker compose exec nestjs-api npm run test:cov       # cobertura
+docker compose exec nestjs-api npm test -- --runInBand
+docker compose exec nestjs-api npm run test:e2e -- --runInBand
 ```
 
 Sufixos: `*.spec.ts` (unitário), `*.integration-spec.ts` (integração com banco real), `*.e2e-spec.ts` (end-to-end). Testes de integração/e2e rodam com `--runInBand`.
@@ -161,6 +169,19 @@ Telas e Route Handlers BFF (`next-frontend`):
 
 Segurança: senhas com **Argon2**, **JWT** com `JwtAuthGuard` global (opt-out via `@Public()`), **rotação de refresh token** com detecção de reuso, **rate limiting** (`ThrottlerGuard`) nos endpoints de auth, e sessão no navegador via **iron-session** (cookies HTTP-only).
 
+### Upload e processamento de vídeos (Fase 03)
+
+A API cria um rascunho no canal do dono. O cliente envia até 10 GB diretamente
+ao MinIO e pode retomar pelas partes confirmadas. Após a aceitação, o worker
+extrai os metadados e gera a capa. O dono consulta o estado pelo código permanente,
+pede um link de reprodução por trechos e baixa o original. A interface de vídeos
+e a publicação estão previstas para fases posteriores.
+
+- [Decisões técnicas](docs/decisions/technical-decisions-phase-03-videos.md)
+- [Plano da Fase 03](docs/phases/phase-03-videos/phase-03-videos.md)
+- [Progresso, roteiro de 10 GB e evidências](docs/phases/phase-03-videos/progress.md)
+- [Contrato OpenAPI](nestjs-project/openapi.json)
+
 ## 🛠️ Estrutura do Projeto
 
 ```
@@ -170,7 +191,8 @@ green-field-ia-project/
 │   ├── phases/                          # Planos e implementação por fase
 │   │   ├── phase-01-configuracao-base/
 │   │   ├── phase-02-auth/               # Auth (backend)
-│   │   └── phase-02-auth-frontend/      # Auth (frontend)
+│   │   ├── phase-02-auth-frontend/      # Auth (frontend)
+│   │   └── phase-03-videos/             # Vídeos (backend), ensaio e evidências
 │   └── diagrams/
 │       └── software-arch.mermaid        # Diagrama de arquitetura (C4)
 ├── nestjs-project/                      # Backend API (NestJS 11)
@@ -181,10 +203,12 @@ green-field-ia-project/
 │   │   ├── mail/                        # Envio de e-mails (templates Handlebars)
 │   │   ├── common/                      # Filtros, pipes e exceptions de domínio
 │   │   ├── config/                      # Configs namespaced (Joi)
+│   │   ├── videos/                      # API de vídeos, fila e worker
 │   │   └── database/                    # data-source, migrations e seeds
-│   ├── test/                            # Testes e2e
-│   ├── compose.yaml                     # Docker Compose (API + PostgreSQL + Mailpit)
-│   └── Dockerfile.dev
+│   ├── test/                            # Testes E2E e roteiro em si-03.12/
+│   ├── compose.yaml                     # API, PostgreSQL, Mailpit, MinIO, Redis e worker
+│   ├── Dockerfile.dev
+│   └── Dockerfile.worker
 ├── next-frontend/                       # Frontend (Next.js 16, App Router)
 │   ├── app/                             # Rotas, layouts, páginas e Route Handlers BFF
 │   ├── components/                      # Componentes de auth, UI (shadcn) e ícones
@@ -195,7 +219,7 @@ green-field-ia-project/
 │   └── Dockerfile.dev
 ├── CLAUDE.md                            # Instruções para IA
 ├── FC Tube.fig                          # Design system do projeto (Figma)
-├── whiteboard.png                       # Quadro branco do projeto
+├── whiteboard.svg                       # Quadro branco do projeto
 └── README.md
 ```
 
@@ -205,7 +229,7 @@ green-field-ia-project/
 |------|-----------|--------|
 | **01** | Configuração Base do Projeto | ✅ Concluída |
 | **02** | Cadastro, Login e Gerenciamento de Conta | ✅ Concluída |
-| **03** | Upload e Processamento de Vídeos | ⏳ Planejada |
+| **03** | Upload e Processamento de Vídeos | ✅ Concluída (backend) |
 | **04** | Gerenciamento de Vídeos e Canal | ⏳ Planejada |
 | **05** | Página de Visualização do Vídeo | ⏳ Planejada |
 | **06** | Interações Sociais (Likes, Comentários, Inscrições) | ⏳ Planejada |
@@ -221,6 +245,7 @@ Detalhes completos em `docs/project-plan.md`.
 | Backend | NestJS 11, TypeScript, TypeORM, JWT, Argon2, Mailer (Handlebars) |
 | Banco de Dados | PostgreSQL 17 |
 | E-mail (dev) | Mailpit |
+| Vídeos | MinIO, AWS SDK v3, BullMQ, Redis, FFmpeg/ffprobe |
 | Containerização | Docker, Docker Compose |
 | Testes | Jest, Supertest (backend); Vitest, MSW, Playwright (frontend) |
 | Qualidade | ESLint, Prettier |

@@ -19,12 +19,14 @@ This is a monorepo with two main areas:
 See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 
 - **Frontend** (Next.js) → calls API via REST, streams from Object Storage
-- **API** (Nest.js) → business rules, auth, reads/writes DB, uploads to storage, publishes jobs to queue, sends emails
+- **API** (Nest.js) → business rules, auth, reads/writes DB, authorizes direct uploads to storage, publishes jobs to queue, sends emails
 - **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
 - **Database** (PostgreSQL) → users, channels, videos, comments, likes
 - **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
+- **Message Queue** (BullMQ / Redis) → video processing job queue
 - **Email Service** (SMTP) → account confirmation and password recovery
+
+O [guia de vídeos do backend](nestjs-project/CLAUDE.md#vídeos) descreve o módulo, as rotas, o armazenamento, a fila, o worker e a verificação local.
 
 ## Docker Networking
 
