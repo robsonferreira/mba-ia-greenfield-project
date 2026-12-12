@@ -1,8 +1,8 @@
-import { QueryFailedError } from 'typeorm';
+import { type DataSource, QueryFailedError } from 'typeorm';
 import { ChannelsService } from './channels.service';
 import { Channel } from './entities/channel.entity';
 
-function makeManager(overrides: Record<string, jest.Mock> = {}): any {
+function makeManager(overrides: Record<string, jest.Mock> = {}) {
   return {
     findOne: jest.fn(),
     create: jest.fn(),
@@ -24,16 +24,21 @@ function makeChannel(nickname: string): Channel {
 }
 
 function makeUniqueError(): QueryFailedError {
-  const err = new QueryFailedError('INSERT', [], new Error()) as any;
-  err.code = '23505';
-  err.detail = 'Key (nickname)=(abc) already exists.';
-  return err;
+  const cause = Object.assign(new Error(), {
+    code: '23505',
+    detail: 'Key (nickname)=(abc) already exists.',
+  });
+  return new QueryFailedError('INSERT', [], cause);
 }
 
-function makeDataSource(manager: any): any {
+function makeDataSource(manager: ReturnType<typeof makeManager>): DataSource {
   return {
-    transaction: jest.fn((cb: (manager: any) => Promise<any>) => cb(manager)),
-  };
+    transaction: jest.fn(
+      (
+        callback: (manager: ReturnType<typeof makeManager>) => Promise<Channel>,
+      ) => callback(manager),
+    ),
+  } as unknown as DataSource;
 }
 
 describe('ChannelsService', () => {

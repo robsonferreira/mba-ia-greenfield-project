@@ -1,3 +1,14 @@
+x-video-environment: &video-environment
+  VIDEO_S3_ENDPOINT: http://minio:9000
+  VIDEO_S3_PUBLIC_ENDPOINT: ${VIDEO_S3_PUBLIC_ENDPOINT:-http://localhost:${MINIO_HOST_PORT:-9000}}
+  VIDEO_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-streamtube-local}
+  VIDEO_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-streamtube-local-dev}
+  VIDEO_S3_BUCKET: ${VIDEO_S3_BUCKET:-streamtube-videos}
+  VIDEO_REDIS_HOST: redis
+  VIDEO_QUEUE_NAME: ${VIDEO_QUEUE_NAME:-video-processing}
+  VIDEO_CORS_ORIGIN: ${VIDEO_CORS_ORIGIN:-http://localhost:3001}
+  VIDEO_WORK_DIR: /var/lib/streamtube/video-work
+
 services:
   nestjs-api:
     build: 
@@ -7,6 +18,7 @@ services:
       - 3000:3000
     volumes:
       - .:/home/node/app
+    environment: *video-environment
     depends_on:
       db:
         condition: service_healthy
@@ -32,5 +44,59 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+
+  minio:
+    image: ghcr.io/intikhab49/minio-from-source@sha256:1025a6dd8452e6fe8d3fdf16dbce7c18f8417acd22e5abd7376d8322aee5edab
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-streamtube-local}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-streamtube-local-dev}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${VIDEO_CORS_ORIGIN:-http://localhost:3001}
+    ports:
+      - "127.0.0.1:${MINIO_HOST_PORT:-9000}:9000"
+    volumes:
+      - minio-data:/data
+
+  redis:
+    image: redis:7-alpine@sha256:ee64a64eaab618d88051c3ade8f6352d11531fcf79d9a4818b9b183d8c1d18ba
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  video-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment:
+      <<: *video-environment
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-streamtube}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USERNAME: ${DB_USERNAME:-streamtube}
+      DB_PASSWORD: ${DB_PASSWORD:-streamtube}
+    volumes:
+      - video-work:/var/lib/streamtube/video-work
+    depends_on:
+      minio:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/streamtube-video-ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  minio-data:
+  redis-data:
+  video-work:
 
 

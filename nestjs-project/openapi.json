@@ -438,6 +438,611 @@
           "auth"
         ]
       }
+    },
+    "/videos": {
+      "post": {
+        "description": "Creates the draft in the authenticated user’s channel before initializing multipart storage.",
+        "operationId": "VideosController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Reuse the same key to resume an identical request",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVideoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Existing draft and session returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoDraftDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Draft and upload session created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoDraftDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid payload or idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authenticated user has no channel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency key already used for different data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Declared size exceeds upload limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage or public code temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Reserve a video draft and upload session",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{code}": {
+      "get": {
+        "description": "Lê o estado persistido pelo código permanente, sem emitir URLs temporárias.",
+        "operationId": "VideosController_findStatus",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "description": "Código permanente do vídeo.",
+            "schema": {
+              "example": "1a2B3c4D5e6F",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rascunho, processamento, vídeo pronto ou falha registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DraftVideoStatusDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProcessingVideoStatusDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReadyVideoStatusDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FailedVideoStatusDto"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "state",
+                    "mapping": {
+                      "draft": "#/components/schemas/DraftVideoStatusDto",
+                      "processing": "#/components/schemas/ProcessingVideoStatusDto",
+                      "ready": "#/components/schemas/ReadyVideoStatusDto",
+                      "error": "#/components/schemas/FailedVideoStatusDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token de acesso ausente ou inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "VIDEO_NOT_FOUND para código inexistente ou vídeo de outro dono.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Consultar o estado do próprio vídeo",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{code}/playback-links": {
+      "post": {
+        "description": "Envie sem corpo. O dono recebe um link temporário para ler o objeto de reprodução com GET Range.",
+        "operationId": "VideosController_issuePlaybackLink",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "description": "Código permanente do vídeo.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Link temporário de reprodução.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackLinkDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token de acesso ausente ou inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "VIDEO_NOT_FOUND para código inexistente ou vídeo de outro dono.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VIDEO_NOT_READY se o vídeo ainda não estiver pronto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "STORAGE_UNAVAILABLE se o objeto de reprodução estiver indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Emitir ou renovar o acesso à reprodução",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{code}/download-links": {
+      "post": {
+        "description": "Envie sem corpo. O dono recebe um link temporário para baixar o vídeo original do MinIO como anexo.",
+        "operationId": "VideosController_issueDownloadLink",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "description": "Código permanente do vídeo.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Link temporário para baixar o original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadLinkDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token de acesso ausente ou inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "VIDEO_NOT_FOUND para código inexistente ou vídeo de outro dono.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VIDEO_NOT_READY se o vídeo ainda não estiver pronto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "STORAGE_UNAVAILABLE se o original estiver indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Emitir ou renovar o acesso ao download",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{code}/uploads/{uploadId}/parts": {
+      "post": {
+        "description": "Returns the multipart inventory and signs direct uploads for requested parts that are missing or have the wrong size.",
+        "operationId": "VideosController_authorizeParts",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uploadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizeUploadPartsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received and pending parts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadPartsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid part numbers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video or matching upload session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Upload is no longer open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Upload session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage unavailable or upload not initialized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "List received parts and authorize uploads",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{code}/uploads/{uploadId}/complete": {
+      "post": {
+        "description": "Validates the ordered manifest in storage and records processing and the pending outbox event together.",
+        "operationId": "VideosController_complete",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uploadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Previously accepted upload and current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletedUploadDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Upload accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletedUploadDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid manifest format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video or matching upload session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Completion in progress or manifest mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Upload session expired before completion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Uploaded bytes exceed the limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage is temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Complete and accept a multipart upload",
+        "tags": [
+          "videos"
+        ]
+      }
     }
   },
   "info": {
@@ -515,6 +1120,424 @@
           "statusCode",
           "error",
           "message"
+        ]
+      },
+      "DraftVideoStatusDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "1a2B3c4D5e6F"
+          },
+          "title": {
+            "type": "string",
+            "example": "Introdução"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft"
+            ],
+            "description": "Upload ainda não aceito."
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "state"
+        ]
+      },
+      "ProcessingVideoStatusDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "1a2B3c4D5e6F"
+          },
+          "title": {
+            "type": "string",
+            "example": "Introdução"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "processing"
+            ],
+            "description": "Upload aceito e processamento pendente ou em execução."
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "state"
+        ]
+      },
+      "VideoStatusMetadataDto": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "example": "mp4"
+          },
+          "durationMs": {
+            "type": "number",
+            "example": 2000
+          },
+          "width": {
+            "type": "number",
+            "example": 1920
+          },
+          "height": {
+            "type": "number",
+            "example": 1080
+          },
+          "videoCodec": {
+            "type": "string",
+            "example": "h264"
+          },
+          "audioCodec": {
+            "type": "string",
+            "nullable": true,
+            "example": "aac"
+          }
+        }
+      },
+      "ReadyVideoStatusDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "1a2B3c4D5e6F"
+          },
+          "title": {
+            "type": "string",
+            "example": "Introdução"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready"
+            ],
+            "description": "Processamento concluído."
+          },
+          "durationMs": {
+            "type": "number",
+            "example": 2000,
+            "description": "Duração em milissegundos."
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/VideoStatusMetadataDto"
+          },
+          "playbackLinksPath": {
+            "type": "string",
+            "example": "/videos/1a2B3c4D5e6F/playback-links",
+            "description": "Caminho da API para pedir ou renovar o acesso à reprodução."
+          },
+          "downloadLinksPath": {
+            "type": "string",
+            "example": "/videos/1a2B3c4D5e6F/download-links",
+            "description": "Caminho da API para pedir ou renovar o acesso ao download do original."
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "state",
+          "durationMs",
+          "metadata",
+          "playbackLinksPath",
+          "downloadLinksPath"
+        ]
+      },
+      "VideoStatusErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "UNSUPPORTED_FORMAT"
+          },
+          "message": {
+            "type": "string",
+            "example": "Use vídeo H.264 com áudio AAC ou sem áudio."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "FailedVideoStatusDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "1a2B3c4D5e6F"
+          },
+          "title": {
+            "type": "string",
+            "example": "Introdução"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "error"
+            ],
+            "description": "Falha definitiva ou tentativas esgotadas."
+          },
+          "error": {
+            "$ref": "#/components/schemas/VideoStatusErrorDto"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "state",
+          "error"
+        ]
+      },
+      "CreateVideoDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Aula"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 8192
+          }
+        },
+        "required": [
+          "title",
+          "sizeBytes"
+        ]
+      },
+      "VideoDraftDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "1a2B3c4D5e6F"
+          },
+          "videoUrl": {
+            "type": "string",
+            "example": "/videos/1a2B3c4D5e6F"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft"
+            ]
+          },
+          "uploadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Upload session ID"
+          },
+          "partSizeBytes": {
+            "type": "number",
+            "example": 16777216
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "videoUrl",
+          "state",
+          "uploadId",
+          "partSizeBytes",
+          "sessionExpiresAt"
+        ]
+      },
+      "PlaybackLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL temporária do objeto de reprodução. Aceita GET com Range."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
+      "DownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL temporária para baixar o MP4 original como anexo."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
+      "AuthorizeUploadPartsDto": {
+        "type": "object",
+        "properties": {
+          "partNumbers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "example": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "required": [
+          "partNumbers"
+        ]
+      },
+      "ReceivedUploadPartDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "etag": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "sizeBytes",
+          "etag"
+        ]
+      },
+      "PendingUploadPartDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "putUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "number",
+          "putUrl",
+          "expiresAt"
+        ]
+      },
+      "UploadPartsDto": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedUploadPartDto"
+            }
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingUploadPartDto"
+            }
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "received",
+          "pending",
+          "sessionExpiresAt"
+        ]
+      },
+      "CompletionPartDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "etag": {
+            "type": "string",
+            "description": "ETag returned by the multipart PUT",
+            "example": "\"b1946ac92492d2347c6235b4d2611184\""
+          }
+        },
+        "required": [
+          "number",
+          "etag"
+        ]
+      },
+      "CompleteUploadDto": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "maxItems": 10000,
+            "description": "Complete manifest, ordered by part number without duplicates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletionPartDto"
+            }
+          }
+        },
+        "required": [
+          "parts"
+        ]
+      },
+      "CompletedUploadDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "1a2B3c4D5e6F"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "processing",
+              "ready",
+              "error"
+            ],
+            "example": "processing"
+          },
+          "videoUrl": {
+            "type": "string",
+            "example": "/videos/1a2B3c4D5e6F"
+          }
+        },
+        "required": [
+          "code",
+          "state",
+          "videoUrl"
         ]
       }
     }
